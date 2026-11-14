@@ -80,7 +80,7 @@
                 x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
                 role="tabpanel">
                 <div class="mr-auto max-w-2xl rounded-4xl border border-slate-300 bg-white p-3 shadow-md hover:shadow-lg transition-all duration-300">
-                    <img src="{{ asset('sejarah.png') }}" alt="Sejarah BSPJI Banda Aceh" loading="lazy" decoding="async"
+                    <img src="{{ asset('sejarahbalai.webp') }}" alt="Sejarah BSPJI Banda Aceh" loading="lazy" decoding="async"
                         class="w-full h-auto rounded-[1.75rem] object-contain">
                 </div>
 
