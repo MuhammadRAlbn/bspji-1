@@ -67,6 +67,8 @@ class ZonaIntegritasPengaduan extends Model
         'uraian',
         'bukti_dukung_path',
         'bukti_dukung_nama',
+        'privacy_notice_version',
+        'privacy_notice_accepted_at',
         'status',
         'hasil_teks',
         'dokumen_hasil_path',
@@ -158,6 +160,7 @@ class ZonaIntegritasPengaduan extends Model
     protected function casts(): array
     {
         return [
+            'privacy_notice_accepted_at' => 'datetime',
             'selesai_at' => 'datetime',
             'deleted_by_id' => 'integer',
         ];

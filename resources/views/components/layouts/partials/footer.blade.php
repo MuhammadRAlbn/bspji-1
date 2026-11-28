@@ -167,10 +167,11 @@
                 &copy; {{ now()->year }} <span class="font-medium text-slate-400">BSPJI Banda Aceh</span>. Kementerian
                 Perindustrian RI.
             </p>
-            <!-- <div class="flex items-center gap-6 text-[13px] text-slate-500 font-medium">
-                <a href="#" class="transition-colors hover:text-slate-300">Kebijakan Privasi</a>
-                <a href="#" class="transition-colors hover:text-slate-300">Syarat & Ketentuan</a>
-            </div> -->
+            <a href="{{ route('privacy-notice.show') }}"
+                class="rounded-sm text-[13px] font-medium text-slate-300 underline underline-offset-4 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-400"
+                @if (request()->routeIs('privacy-notice.show')) aria-current="page" @endif>
+                Pemberitahuan Pelindungan Data Pribadi
+            </a>
         </div>
     </div>
 

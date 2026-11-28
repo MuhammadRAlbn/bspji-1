@@ -29,6 +29,9 @@ Route::get('/', fn (LandingPageData $landingPageData) => view('welcome', $landin
 Route::get('/sitemap.xml', SitemapController::class)
     ->name('sitemap');
 
+Route::view('/pemberitahuan-pelindungan-data-pribadi', 'privacy-notice')
+    ->name('privacy-notice.show');
+
 Route::get('/zona-integritas', [ZonaIntegritasController::class, 'index'])
     ->name('zona-integritas.index');
 

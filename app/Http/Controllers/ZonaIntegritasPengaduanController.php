@@ -44,6 +44,8 @@ class ZonaIntegritasPengaduanController extends Controller
                 'uraian' => $data['uraian'],
                 'bukti_dukung_path' => $buktiPath,
                 'bukti_dukung_nama' => $uploadedFile?->getClientOriginalName(),
+                'privacy_notice_version' => $data['privacy_notice_version'],
+                'privacy_notice_accepted_at' => now(),
                 'status' => ZonaIntegritasPengaduan::STATUS_DITERIMA,
             ]);
         });

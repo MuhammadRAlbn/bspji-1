@@ -50,6 +50,8 @@ class StoreZonaIntegritasPengaduanRequest extends FormRequest
             'judul' => ['required', 'string', 'max:255'],
             'uraian' => ['required', 'string', 'min:10', 'max:5000'],
             'bukti_dukung' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+            'privacy_notice_accepted' => ['accepted'],
+            'privacy_notice_version' => ['bail', 'required', 'string', Rule::in([config('privacy-notice.version')])],
             'website' => ['prohibited'],
         ];
     }
@@ -74,6 +76,8 @@ class StoreZonaIntegritasPengaduanRequest extends FormRequest
             'uraian.max' => 'Uraian laporan maksimal :max karakter.',
             'bukti_dukung.max' => 'Ukuran file bukti dukung tidak boleh lebih dari 5 MB.',
             'bukti_dukung.mimes' => 'Format file bukti dukung harus berupa PDF, JPG, JPEG, atau PNG.',
+            'privacy_notice_accepted.accepted' => 'Centang persetujuan pemrosesan data pribadi sebelum mengirim laporan.',
+            'privacy_notice_version' => 'Baca Pemberitahuan Pelindungan Data Pribadi versi terbaru dan centang kembali persetujuan Anda.',
         ];
     }
 

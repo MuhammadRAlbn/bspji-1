@@ -322,6 +322,19 @@
 
                         <form method="POST" action="{{ route('zona-integritas.pengaduan.store') }}" enctype="multipart/form-data" class="space-y-6 p-6 sm:p-8">
                             @csrf
+                            @php
+                                $privacyNoticeUrl = route('privacy-notice.show');
+                                $privacyNoticeVersion = config('privacy-notice.version');
+                                $privacyNoticeError = $errors->first('privacy_notice_version') ?: $errors->first('privacy_notice_accepted');
+                            @endphp
+
+                            <p class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-700">
+                                Data dalam formulir ini digunakan untuk menerima, memeriksa, dan menindaklanjuti laporan Anda.
+                                <a href="{{ $privacyNoticeUrl }}" target="_blank" rel="noopener"
+                                    class="font-semibold text-orange-800 underline underline-offset-2 hover:text-orange-950">
+                                    Baca Pemberitahuan Pelindungan Data Pribadi<span id="privacy_notice_new_tab" class="sr-only"> (dibuka di tab baru)</span>
+                                </a>.
+                            </p>
 
                             <div class="grid gap-5 md:grid-cols-2">
                                 <div class="space-y-2">
@@ -496,6 +509,30 @@
                             <div class="hidden" aria-hidden="true">
                                 <label for="website_pengaduan">Website</label>
                                 <input id="website_pengaduan" type="text" name="website" value="" tabindex="-1" autocomplete="off">
+                            </div>
+
+                            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                                <input type="hidden" name="privacy_notice_version" value="{{ $privacyNoticeVersion }}">
+                                <div class="flex items-start gap-3">
+                                    <input id="privacy_notice_accepted" name="privacy_notice_accepted" type="checkbox" value="1"
+                                        required autocomplete="off" aria-labelledby="privacy_notice_consent_text"
+                                        @checked(!$privacyNoticeError && old('privacy_notice_version') === $privacyNoticeVersion && old('privacy_notice_accepted') === '1')
+                                        @if ($privacyNoticeError) aria-invalid="true" aria-describedby="privacy_notice_error" @endif
+                                        class="mt-0.5 size-6 shrink-0 cursor-pointer accent-orange-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700">
+                                    <p id="privacy_notice_consent_text" class="text-sm leading-6 text-slate-700">
+                                        <label for="privacy_notice_accepted" class="cursor-pointer">Saya telah membaca dan memahami</label>
+                                        <a href="{{ $privacyNoticeUrl }}" target="_blank" rel="noopener" aria-describedby="privacy_notice_new_tab"
+                                            class="font-semibold text-orange-800 underline underline-offset-2 hover:text-orange-950">
+                                            Pemberitahuan Pelindungan Data Pribadi Situs Web BSPJI Banda Aceh
+                                        </a>
+                                        <label for="privacy_notice_accepted" class="cursor-pointer">dan menyetujui pemrosesan data pribadi saya untuk menerima, memeriksa, dan menindaklanjuti laporan yang saya kirim. Saya dapat menarik persetujuan ini sewaktu-waktu melalui email</label>
+                                        <a href="mailto:{{ config('privacy-notice.contact_email') }}"
+                                            class="font-semibold text-orange-800 underline underline-offset-2 hover:text-orange-950">{{ config('privacy-notice.contact_email') }}</a>.
+                                    </p>
+                                </div>
+                                @if ($privacyNoticeError)
+                                    <p id="privacy_notice_error" class="mt-2 text-sm font-medium text-red-700">{{ $privacyNoticeError }}</p>
+                                @endif
                             </div>
 
                             <div class="flex flex-col gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:items-center sm:justify-between">

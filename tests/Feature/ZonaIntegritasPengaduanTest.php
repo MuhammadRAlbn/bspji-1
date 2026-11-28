@@ -28,12 +28,42 @@ class ZonaIntegritasPengaduanTest extends TestCase
         Http::preventStrayRequests();
     }
 
+    public function test_public_pengaduan_form_links_to_the_current_privacy_notice(): void
+    {
+        $noticeUrl = route('privacy-notice.show');
+        $contactEmail = config('privacy-notice.contact_email');
+
+        $this->get(route('zona-integritas.index', ['tab' => 'pengaduan']))
+            ->assertOk()
+            ->assertSee('href="'.$noticeUrl.'" target="_blank"', false)
+            ->assertSee('name="privacy_notice_accepted" type="checkbox" value="1"', false)
+            ->assertSee('name="privacy_notice_version" value="'.config('privacy-notice.version').'"', false)
+            ->assertSeeText('Saya dapat menarik persetujuan ini sewaktu-waktu melalui email')
+            ->assertSee('href="mailto:'.$contactEmail.'"', false);
+
+        $this->get($noticeUrl)
+            ->assertOk()
+            ->assertSeeText('PEMBERITAHUAN PELINDUNGAN DATA PRIBADI')
+            ->assertSeeText('Terakhir diperbarui:')
+            ->assertSee('datetime="'.config('privacy-notice.updated_at').'"', false)
+            ->assertSeeText('1. Identitas Pengendali Data Pribadi')
+            ->assertSeeText('Narahubung Pejabat/Petugas Pelindungan Data Pribadi: '.$contactEmail.'/082275747214.')
+            ->assertDontSeeText('Data pribadi yang bersifat spesifik (apabila ada)')
+            ->assertSeeText('2 tahun sebagai arsip aktif dan 3 tahun sebagai arsip inaktif')
+            ->assertSeeText('Data pribadi tidak dibagikan kepada pihak lain sesuai ketentuan peraturan perundang-undangan.')
+            ->assertSee('href="mailto:'.$contactEmail.'"', false)
+            ->assertSeeText('10. Perubahan Pemberitahuan');
+    }
+
     public function test_pengaduan_submission_creates_first_number_and_default_status(): void
     {
         Carbon::setTestNow(Carbon::parse('2026-05-22 09:00:00', 'Asia/Jakarta'));
         Storage::fake('local');
 
-        $this->post(route('zona-integritas.pengaduan.store'), $this->validPayload())
+        $this->post(route('zona-integritas.pengaduan.store'), [
+            ...$this->validPayload(),
+            'privacy_notice_accepted_at' => '2020-01-01 00:00:00',
+        ])
             ->assertRedirect(route('zona-integritas.index', ['tab' => 'pengaduan']))
             ->assertSessionHas('pengaduan_success_nomor', '20260500001');
 
@@ -42,9 +72,43 @@ class ZonaIntegritasPengaduanTest extends TestCase
             'sequence' => 500001,
             'tahun_pengaduan' => 2026,
             'status' => ZonaIntegritasPengaduan::STATUS_DITERIMA,
+            'privacy_notice_version' => config('privacy-notice.version'),
+            'privacy_notice_accepted_at' => '2026-05-22 02:00:00',
         ]);
 
         Carbon::setTestNow();
+    }
+
+    public function test_pengaduan_submission_requires_privacy_notice_consent_before_creating_ticket_or_storing_attachment(): void
+    {
+        Storage::fake('local');
+        $payload = $this->validPayload();
+        unset($payload['privacy_notice_accepted']);
+
+        $this->from(route('zona-integritas.index', ['tab' => 'pengaduan']))
+            ->post(route('zona-integritas.pengaduan.store'), [
+                ...$payload,
+                'bukti_dukung' => UploadedFile::fake()->create('bukti.pdf', 100, 'application/pdf'),
+            ])
+            ->assertRedirect(route('zona-integritas.index', ['tab' => 'pengaduan']))
+            ->assertSessionHasErrors('privacy_notice_accepted');
+
+        $this->assertDatabaseCount('zona_integritas_pengaduans', 0);
+        $this->assertSame([], Storage::disk('local')->allFiles());
+        Queue::assertNothingPushed();
+    }
+
+    public function test_pengaduan_submission_requires_consent_to_the_current_privacy_notice_version(): void
+    {
+        $this->from(route('zona-integritas.index', ['tab' => 'pengaduan']))
+            ->post(route('zona-integritas.pengaduan.store'), [
+                ...$this->validPayload(),
+                'privacy_notice_version' => 'obsolete',
+            ])
+            ->assertRedirect(route('zona-integritas.index', ['tab' => 'pengaduan']))
+            ->assertSessionHasErrors('privacy_notice_version');
+
+        $this->assertDatabaseCount('zona_integritas_pengaduans', 0);
     }
 
     public function test_pengaduan_number_keeps_global_sequence_across_years(): void
@@ -86,6 +150,7 @@ class ZonaIntegritasPengaduanTest extends TestCase
         Storage::fake('local');
 
         $this->post(route('zona-integritas.pengaduan.store'), [
+            ...$this->privacyConsentPayload(),
             'nama' => 'Pelanggan Layanan',
             'email' => 'pelanggan@example.com',
             'telepon' => '081234567890',
@@ -115,6 +180,7 @@ class ZonaIntegritasPengaduanTest extends TestCase
     {
         $this->from(route('zona-integritas.index', ['tab' => 'pengaduan']))
             ->post(route('zona-integritas.pengaduan.store'), [
+                ...$this->privacyConsentPayload(),
                 'nama' => 'Pelanggan Layanan',
                 'jenis_pengaduan' => ZonaIntegritasPengaduan::JENIS_KOMPLAIN,
                 'judul' => 'Keterlambatan Sertifikasi',
@@ -134,6 +200,7 @@ class ZonaIntegritasPengaduanTest extends TestCase
     {
         $this->from(route('zona-integritas.index', ['tab' => 'pengaduan']))
             ->post(route('zona-integritas.pengaduan.store'), [
+                ...$this->privacyConsentPayload(),
                 'nama' => 'Pelanggan Layanan',
                 'email' => 'pelanggan@example.com',
                 'telepon' => '081234567890',
@@ -154,6 +221,7 @@ class ZonaIntegritasPengaduanTest extends TestCase
     {
         $this->from(route('zona-integritas.index', ['tab' => 'pengaduan']))
             ->post(route('zona-integritas.pengaduan.store'), [
+                ...$this->privacyConsentPayload(),
                 'nama' => 'Pelanggan Layanan',
                 'jenis_pengaduan' => '',
                 'judul' => 'Judul Laporan',
@@ -172,6 +240,7 @@ class ZonaIntegritasPengaduanTest extends TestCase
     {
         $this->from(route('zona-integritas.index', ['tab' => 'pengaduan']))
             ->post(route('zona-integritas.pengaduan.store'), [
+                ...$this->privacyConsentPayload(),
                 'nama' => 'Pelapor',
                 'jenis_pengaduan' => ZonaIntegritasPengaduan::JENIS_PENGADUAN,
                 'judul' => 'Laporan Pelanggaran',
@@ -187,6 +256,7 @@ class ZonaIntegritasPengaduanTest extends TestCase
     public function test_komplain_sanitizes_and_discards_pelanggaran_and_nama_dilaporkan(): void
     {
         $this->post(route('zona-integritas.pengaduan.store'), [
+            ...$this->privacyConsentPayload(),
             'nama' => 'Pelanggan Layanan',
             'email' => 'pelanggan@example.com',
             'telepon' => '081234567890',
@@ -269,6 +339,7 @@ class ZonaIntegritasPengaduanTest extends TestCase
         Config::set('services.whatsapp.recipients', ['081234567890']);
 
         $this->post(route('zona-integritas.pengaduan.store'), [
+            ...$this->privacyConsentPayload(),
             'nama' => 'Pelanggan Layanan',
             'email' => 'pelanggan@example.com',
             'telepon' => '081234567890',
@@ -299,6 +370,7 @@ class ZonaIntegritasPengaduanTest extends TestCase
     private function validPayload(): array
     {
         return [
+            ...$this->privacyConsentPayload(),
             'nama' => 'Pelapor',
             'jenis_pengaduan' => ZonaIntegritasPengaduan::JENIS_PENGADUAN,
             'jenis_pelanggan' => 'pelanggaran-sop',
@@ -306,6 +378,17 @@ class ZonaIntegritasPengaduanTest extends TestCase
             'judul' => 'Pengaduan SOP',
             'uraian' => 'Uraian pengaduan yang lengkap.',
             'website' => '',
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function privacyConsentPayload(): array
+    {
+        return [
+            'privacy_notice_accepted' => '1',
+            'privacy_notice_version' => config('privacy-notice.version'),
         ];
     }
 }
