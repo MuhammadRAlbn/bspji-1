@@ -17,6 +17,7 @@ class DetailInformasi extends Model
 
     public const KATEGORI_BERKALA = [
         'profil' => 'Profil',
+        'laporan_pelayanan_publik' => 'Laporan Pelayanan Publik',
         'dipa' => 'DIPA',
         'rka_kl' => 'RKA-K/L',
         'renstra' => 'Renstra',
