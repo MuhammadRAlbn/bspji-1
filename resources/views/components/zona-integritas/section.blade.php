@@ -558,9 +558,6 @@
                         <div class="mb-6">
                             <p class="mb-2 text-xs font-bold uppercase tracking-[0.28em] text-orange-600">Pelacakan</p>
                             <h3 class="text-2xl font-semibold tracking-tight text-slate-950">Lacak Pengaduan</h3>
-                            <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-600">
-                                Fitur pelacakan belum terhubung ke sistem. Tampilan ini disiapkan untuk alur pelacakan pengaduan berikutnya.
-                            </p>
                         </div>
 
                         <form method="GET" action="{{ route('zona-integritas.index') }}" class="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
